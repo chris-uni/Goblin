@@ -104,6 +104,8 @@ func (p *Parser) parseStatement() (ast.Expression, error) {
 	} else if p.match(lexer.Return) {
 		return p.parseReturnStatement()
 
+	} else if p.match(lexer.Function) {
+		return p.parseFuncDefStatement()
 	} else {
 		expr, err := p.parseExpression()
 		if err != nil {
@@ -113,7 +115,7 @@ func (p *Parser) parseStatement() (ast.Expression, error) {
 		// Each statement should be terminated by an EOL ';'.
 		_, err = p.expect(lexer.EOL)
 		if err != nil {
-			return ast.Program{}, err
+			return ast.Expr{}, err
 		}
 
 		return expr, nil
@@ -137,6 +139,75 @@ func (p *Parser) parseReturnStatement() (ast.Expression, error) {
 	return ast.Return{
 		Kind:  ast.ReturnNode,
 		Value: value,
+	}, nil
+}
+
+func (p *Parser) parseFuncDefStatement() (ast.Expression, error) {
+
+	// Consume the def keyword.
+	p.consume()
+
+	// Expect an identifier.
+	iden, err := p.expect(lexer.Identifier)
+	if err != nil {
+		return ast.Expr{}, err
+	}
+
+	// Expect an open paren.
+	_, err = p.expect(lexer.OpenParen)
+	if err != nil {
+		return ast.Expr{}, err
+	}
+
+	params := make([]string, 0)
+
+	// Capture any params.
+	for !p.match(lexer.CloseParen) {
+
+		iden, err := p.expect(lexer.Identifier)
+		if err != nil {
+			return ast.Expr{}, err
+		}
+
+		params = append(params, iden.Value)
+
+		if p.peek().Type != lexer.CloseParen {
+			_, err = p.expect(lexer.Comma)
+			if err != nil {
+				return ast.Expr{}, err
+			}
+		}
+	}
+
+	// Move past the close paren.
+	p.consume()
+
+	// Expect open brace (function body).
+	_, err = p.expect(lexer.OpenBrace)
+	if err != nil {
+		return ast.Expr{}, err
+	}
+
+	body := make([]ast.Expression, 0)
+
+	for !p.match(lexer.CloseBrace) {
+
+		expr, err := p.parseStatement()
+		if err != nil {
+			return ast.Expr{}, err
+		}
+
+		body = append(body, expr)
+	}
+
+	// Move past close brace.
+	p.consume()
+
+	return ast.FunctionDecleration{
+		Kind:   ast.FuncDeclerationNode,
+		Params: params,
+		Name:   iden.Value,
+		Body:   body,
 	}, nil
 }
 
