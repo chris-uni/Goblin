@@ -19,7 +19,7 @@ const (
 	AssingmentExprNode   NodeType = "AssignmentExprNode"
 	CallExprNode         NodeType = "CallExprNode"
 	UnaryExprNode        NodeType = "UnaryExprNode"
-	FuncDeclerationNode  NodeType = "FuncDeclerationNode"
+	FuncDeclarationNode  NodeType = "FuncDeclarationNode"
 	MemberExpressionNode NodeType = "MemberExpressionNode"
 
 	// Literals.
@@ -93,14 +93,14 @@ type MapDecleration struct {
 
 func (m MapDecleration) expr() {}
 
-type FunctionDecleration struct {
+type FunctionDeclaration struct {
 	Kind   NodeType
 	Params []string
 	Name   string
 	Body   []Expression
 }
 
-func (f FunctionDecleration) expr() {}
+func (f FunctionDeclaration) expr() {}
 
 type NamespaceDecleration struct {
 	Kind NodeType

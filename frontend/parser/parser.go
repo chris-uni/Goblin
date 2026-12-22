@@ -148,7 +148,7 @@ func (p *Parser) parseFuncDefStatement() (ast.Expression, error) {
 	p.consume()
 
 	// Expect an identifier.
-	iden, err := p.expect(lexer.Identifier)
+	functionName, err := p.expect(lexer.Identifier)
 	if err != nil {
 		return ast.Expr{}, err
 	}
@@ -162,25 +162,44 @@ func (p *Parser) parseFuncDefStatement() (ast.Expression, error) {
 	params := make([]string, 0)
 
 	// Capture any params.
-	for !p.match(lexer.CloseParen) {
+	switch p.peek().Type {
 
-		iden, err := p.expect(lexer.Identifier)
-		if err != nil {
-			return ast.Expr{}, err
-		}
+	case lexer.CloseParen:
+		break
 
-		params = append(params, iden.Value)
+	case lexer.Identifier:
 
-		if p.peek().Type != lexer.CloseParen {
+		for {
+
+			param, err := p.expect(lexer.Identifier)
+			if err != nil {
+				return ast.Expr{}, err
+			}
+
+			params = append(params, param.Value)
+
+			if p.peek().Type == lexer.CloseParen {
+				break
+			}
+
 			_, err = p.expect(lexer.Comma)
 			if err != nil {
 				return ast.Expr{}, err
 			}
 		}
+
+	default:
+		return ast.Expr{}, fmt.Errorf(
+			"expected parameter identifier or closing parenthesis, got %v",
+			p.peek().Type,
+		)
 	}
 
-	// Move past the close paren.
-	p.consume()
+	// Consume closing parenthesis.
+	_, err = p.expect(lexer.CloseParen)
+	if err != nil {
+		return ast.Expr{}, err
+	}
 
 	// Expect open brace (function body).
 	_, err = p.expect(lexer.OpenBrace)
@@ -190,7 +209,7 @@ func (p *Parser) parseFuncDefStatement() (ast.Expression, error) {
 
 	body := make([]ast.Expression, 0)
 
-	for !p.match(lexer.CloseBrace) {
+	for !p.match(lexer.CloseBrace) && !p.match(lexer.EOF) {
 
 		expr, err := p.parseStatement()
 		if err != nil {
@@ -201,12 +220,15 @@ func (p *Parser) parseFuncDefStatement() (ast.Expression, error) {
 	}
 
 	// Move past close brace.
-	p.consume()
+	_, err = p.expect(lexer.CloseBrace)
+	if err != nil {
+		return ast.Expr{}, err
+	}
 
-	return ast.FunctionDecleration{
-		Kind:   ast.FuncDeclerationNode,
+	return ast.FunctionDeclaration{
+		Kind:   ast.FuncDeclarationNode,
 		Params: params,
-		Name:   iden.Value,
+		Name:   functionName.Value,
 		Body:   body,
 	}, nil
 }
