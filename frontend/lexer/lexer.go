@@ -1,7 +1,7 @@
 /*
-Goblin Lexer v0.1
+Goblin Lexer v0.2
 Author: Chris J.M. Wing
-Date: 28/08/2026
+Date: 22/12/2026
 
 Input:
 	UTF-8 Goblin source code
