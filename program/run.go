@@ -3,10 +3,8 @@ package program
 import (
 	"fmt"
 
-	"goblin.org/main/backend"
 	"goblin.org/main/frontend/lexer"
 	"goblin.org/main/frontend/parser"
-	"goblin.org/main/middleware"
 	runtime "goblin.org/main/runtime"
 )
 
@@ -19,25 +17,30 @@ func Run(input string, env runtime.Environment) (runtime.RuntimeValue, error) {
 		return nil, err
 	}
 
+	fmt.Printf("%v\n", tokens)
+
 	// Stage 2. Produce the Abstract Syntax Tree.
 	program, err := parser.ParseTokens(tokens)
 	if err != nil {
 		return nil, fmt.Errorf("parse error: %v", err.Error())
 	}
 
-	// Stage 3. Reduce to GoblinIR (reducer, validator, optimiser [tbc]).
-	goblinIR, err := middleware.OrchestrateIRLayer(program)
-	if err != nil {
-		return nil, fmt.Errorf("ir error: %v\n", err.Error())
-	}
+	fmt.Printf("%v", program)
+	/*
+		// Stage 3. Reduce to GoblinIR (reducer, validator, optimiser [tbc]).
+		goblinIR, err := middleware.OrchestrateIRLayer(program)
+		if err != nil {
+			return nil, fmt.Errorf("ir error: %v\n", err.Error())
+		}
 
-	// Stage 4. Pass thorugh GoblinIR execution Engine.
-	result, err := backend.Execution(goblinIR)
-	if err != nil {
-		return nil, fmt.Errorf("execution error: %v\n", err.Error())
-	}
+		// Stage 4. Pass thorugh GoblinIR execution Engine.
+		result, err := backend.Execution(goblinIR)
+		if err != nil {
+			return nil, fmt.Errorf("execution error: %v\n", err.Error())
+		}
 
-	fmt.Printf("%v\n", result.Value)
+		fmt.Printf("%v\n", result.Value)
+	*/
 
 	/*
 		// Stage 3. Interprete the AST.

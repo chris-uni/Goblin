@@ -157,7 +157,7 @@ func Evaluate(astNode ast.Expression, env Environment) (RuntimeValue, error) {
 
 		return mapDec, nil
 
-	} else if func_, ok := astNode.(ast.FunctionDecleration); ok {
+	} else if func_, ok := astNode.(ast.FunctionDeclaration); ok {
 
 		fn, err := eval_function_decleration(func_, env)
 		if err != nil {
@@ -795,7 +795,7 @@ func eval_call_expr(expr ast.CallExpr, env Environment) (RuntimeValue, error) {
 }
 
 // Evaluates a function call.
-func eval_function_decleration(f ast.FunctionDecleration, env Environment) (RuntimeValue, error) {
+func eval_function_decleration(f ast.FunctionDeclaration, env Environment) (RuntimeValue, error) {
 
 	fn := UserFunction{
 		Type:   "UserFn",

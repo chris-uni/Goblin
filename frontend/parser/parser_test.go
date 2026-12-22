@@ -636,3 +636,129 @@ func Test_If_Simple_Expression(t *testing.T) {
 		})
 	}
 }
+
+func Test_Invalid_Function_Definiton_1(t *testing.T) {
+
+	tokens := make([]lexer.Token, 0)
+	tokens, err := generateLexerTokens(`def add){}`)
+	if err != nil {
+		t.Errorf(err.Error())
+	}
+
+	_, err = ParseTokens(tokens)
+
+	want := "expecting token `(`"
+	got := fmt.Sprintf("%v", err)
+
+	if got != want {
+		t.Errorf("\ngot %v\nwant %v\n", got, want)
+	}
+}
+
+func Test_Invalid_Function_Definiton_2(t *testing.T) {
+
+	tokens := make([]lexer.Token, 0)
+	tokens, err := generateLexerTokens(`def add({}`)
+	if err != nil {
+		t.Errorf(err.Error())
+	}
+
+	_, err = ParseTokens(tokens)
+
+	want := "expected parameter identifier or closing parenthesis, got {"
+	got := fmt.Sprintf("%v", err)
+
+	if got != want {
+		t.Errorf("\ngot %v\nwant %v\n", got, want)
+	}
+}
+
+func Test_Invalid_Function_Definiton_3(t *testing.T) {
+
+	tokens := make([]lexer.Token, 0)
+	tokens, err := generateLexerTokens(`def add()}`)
+	if err != nil {
+		t.Errorf(err.Error())
+	}
+
+	_, err = ParseTokens(tokens)
+
+	want := "expecting token `{`"
+	got := fmt.Sprintf("%v", err)
+
+	if got != want {
+		t.Errorf("\ngot %v\nwant %v\n", got, want)
+	}
+}
+
+func Test_Invalid_Function_Definiton_4(t *testing.T) {
+
+	tokens := make([]lexer.Token, 0)
+	tokens, err := generateLexerTokens(`def add(){`)
+	if err != nil {
+		t.Errorf(err.Error())
+	}
+
+	_, err = ParseTokens(tokens)
+
+	want := "expecting token `}`"
+	got := fmt.Sprintf("%v", err)
+
+	if got != want {
+		t.Errorf("\ngot %v\nwant %v\n", got, want)
+	}
+}
+
+func Test_Valid_Function_Definition_1(t *testing.T) {
+
+	tokens := make([]lexer.Token, 0)
+	tokens, err := generateLexerTokens(`def add(){}`)
+	if err != nil {
+		t.Errorf(err.Error())
+	}
+
+	prog, err := ParseTokens(tokens)
+	out := fmt.Sprintf("%v", prog)
+
+	want := "{Program [{FuncDeclarationNode [] add []}]}"
+
+	if out != want {
+		t.Errorf("\ngot %v\nwant %v\n", out, want)
+	}
+}
+
+func Test_Valid_Function_Definition_2(t *testing.T) {
+
+	tokens := make([]lexer.Token, 0)
+	tokens, err := generateLexerTokens(`def add(a, b){}`)
+	if err != nil {
+		t.Errorf(err.Error())
+	}
+
+	prog, err := ParseTokens(tokens)
+	out := fmt.Sprintf("%v", prog)
+
+	want := "{Program [{FuncDeclarationNode [a b] add []}]}"
+
+	if out != want {
+		t.Errorf("\ngot %v\nwant %v\n", out, want)
+	}
+}
+
+func Test_Valid_Function_Definition_3(t *testing.T) {
+
+	tokens := make([]lexer.Token, 0)
+	tokens, err := generateLexerTokens(`def add(a, b){ return a + b; }`)
+	if err != nil {
+		t.Errorf(err.Error())
+	}
+
+	prog, err := ParseTokens(tokens)
+	out := fmt.Sprintf("%v", prog)
+
+	want := "{Program [{FuncDeclarationNode [a b] add [{ReturnNode {BinaryExprNode {IdentifierNode a} {IdentifierNode b} +}}]}]}"
+
+	if out != want {
+		t.Errorf("\ngot %v\nwant %v\n", out, want)
+	}
+}

@@ -87,12 +87,28 @@ func Test_BooleanKeywords(t *testing.T) {
 
 func Test_LanguageKeywords(t *testing.T) {
 
-	out, _, err := Lex("let const fn if else while for using return")
+	out, _, err := Lex("let const if else while for using def return")
 	if err != nil {
 		t.Errorf(err.Error())
 	}
 
-	want := "[{Let let 1 4} {Const const 1 10} {Fn fn 1 13} {If if 1 16} {Else else 1 21} {While while 1 27} {For for 1 31} {Using using 1 37} {Return return 1 44} {EOF EOF 1 44}]"
+	want := "[{Let let 1 4} {Const const 1 10} {If if 1 13} {Else else 1 18} {While while 1 24} {For for 1 28} {Using using 1 34} {Function def 1 38} {Return return 1 45} {EOF EOF 1 45}]"
+	tokens := fmt.Sprintf("%v", out)
+
+	if tokens != want {
+
+		t.Errorf("got %v\nwant %v", tokens, want)
+	}
+}
+
+func Test_SimpleFunctionDecleration(t *testing.T) {
+
+	out, _, err := Lex("def add(a, b){ return a + b; }")
+	if err != nil {
+		t.Errorf(err.Error())
+	}
+
+	want := "[{Function def 1 4} {Identifier add 1 8} {( ( 1 7} {Identifier a 1 10} {, , 1 9} {Identifier b 1 13} {) ) 1 12} {{ { 1 13} {Return return 1 22} {Identifier a 1 24} {BinaryOperator + 1 24} {Identifier b 1 28} {; ; 1 28} {} } 1 29} {EOF EOF 1 31}]"
 	tokens := fmt.Sprintf("%v", out)
 
 	if tokens != want {

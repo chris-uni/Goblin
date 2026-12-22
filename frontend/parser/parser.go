@@ -1,7 +1,7 @@
 /*
-Goblin Parser v0.1
+Goblin Parser v0.2
 Author: Chris J.M. Wing
-Date: 28/08/2026
+Date: 22/12/2026
 
 Input:
 	Slice of Goblin source-code represented by Goblins Lexer as Lexical Tokens.
@@ -104,6 +104,8 @@ func (p *Parser) parseStatement() (ast.Expression, error) {
 	} else if p.match(lexer.Return) {
 		return p.parseReturnStatement()
 
+	} else if p.match(lexer.Function) {
+		return p.parseFuncDefStatement()
 	} else {
 		expr, err := p.parseExpression()
 		if err != nil {
@@ -113,7 +115,7 @@ func (p *Parser) parseStatement() (ast.Expression, error) {
 		// Each statement should be terminated by an EOL ';'.
 		_, err = p.expect(lexer.EOL)
 		if err != nil {
-			return ast.Program{}, err
+			return ast.Expr{}, err
 		}
 
 		return expr, nil
@@ -137,6 +139,97 @@ func (p *Parser) parseReturnStatement() (ast.Expression, error) {
 	return ast.Return{
 		Kind:  ast.ReturnNode,
 		Value: value,
+	}, nil
+}
+
+func (p *Parser) parseFuncDefStatement() (ast.Expression, error) {
+
+	// Consume the def keyword.
+	p.consume()
+
+	// Expect an identifier.
+	functionName, err := p.expect(lexer.Identifier)
+	if err != nil {
+		return ast.Expr{}, err
+	}
+
+	// Expect an open paren.
+	_, err = p.expect(lexer.OpenParen)
+	if err != nil {
+		return ast.Expr{}, err
+	}
+
+	params := make([]string, 0)
+
+	// Capture any params.
+	switch p.peek().Type {
+
+	case lexer.CloseParen:
+		break
+
+	case lexer.Identifier:
+
+		for {
+
+			param, err := p.expect(lexer.Identifier)
+			if err != nil {
+				return ast.Expr{}, err
+			}
+
+			params = append(params, param.Value)
+
+			if p.peek().Type == lexer.CloseParen {
+				break
+			}
+
+			_, err = p.expect(lexer.Comma)
+			if err != nil {
+				return ast.Expr{}, err
+			}
+		}
+
+	default:
+		return ast.Expr{}, fmt.Errorf(
+			"expected parameter identifier or closing parenthesis, got %v",
+			p.peek().Type,
+		)
+	}
+
+	// Consume closing parenthesis.
+	_, err = p.expect(lexer.CloseParen)
+	if err != nil {
+		return ast.Expr{}, err
+	}
+
+	// Expect open brace (function body).
+	_, err = p.expect(lexer.OpenBrace)
+	if err != nil {
+		return ast.Expr{}, err
+	}
+
+	body := make([]ast.Expression, 0)
+
+	for !p.match(lexer.CloseBrace) && !p.match(lexer.EOF) {
+
+		expr, err := p.parseStatement()
+		if err != nil {
+			return ast.Expr{}, err
+		}
+
+		body = append(body, expr)
+	}
+
+	// Move past close brace.
+	_, err = p.expect(lexer.CloseBrace)
+	if err != nil {
+		return ast.Expr{}, err
+	}
+
+	return ast.FunctionDeclaration{
+		Kind:   ast.FuncDeclarationNode,
+		Params: params,
+		Name:   functionName.Value,
+		Body:   body,
 	}, nil
 }
 
